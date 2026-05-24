@@ -17,8 +17,13 @@
 <!-- 結果ヘッダー -->
 <div class="result-header fade-in">
   <div class="result-badge">診断完了</div>
-  <p style="font-size:13px; color:#aaa; margin-bottom:12px;">あなたのタイプ</p>
 
+  <!-- 選択されたMBTIキャラクター画像 -->
+  <div class="result-char-wrap">
+    <img id="resultCharImg" class="result-char-img" src="" alt="" style="display:none">
+  </div>
+
+  <p style="font-size:13px; color:var(--text-muted); margin-bottom:8px;">あなたのタイプ</p>
   <div class="result-type-display">
     <span class="star" id="starDisplay">―</span>
     <span class="cross">×</span>
@@ -26,21 +31,36 @@
     <span class="mbti-name" id="mbtiNameDisplay">―</span>
   </div>
 
-  <p style="font-size:13px; color:#aaa; margin-top:12px; line-height:1.8;" id="typeSummary">
+  <p style="font-size:13px; color:var(--text-muted); margin-top:12px; line-height:1.8;" id="typeSummary">
     診断データを読み込んでいます...
   </p>
 </div>
 
-<!-- プレビュー（1項目だけ無料で見せる） -->
-<div class="mosaic-section fade-in" style="border-bottom:1px solid #3a1010;">
-  <div class="mosaic-title" style="color:#E8C97E; font-size:13px;">
-    ▼ 診断結果のプレビュー（一部公開）
-  </div>
-  <div class="preview-card">
-    <div class="preview-label">TODAY'S POINT</div>
-    <div class="preview-text" id="previewText">
-      読み込み中...
+<!-- スコア・運勢 ダイジェスト -->
+<div class="score-reveal-section fade-in">
+  <div class="score-reveal-label">📊 診断ダイジェスト（一部公開）</div>
+  <div class="score-cards">
+
+    <!-- 相性スコア -->
+    <div class="score-card">
+      <div class="score-card-label">今の職場との<br>相性スコア</div>
+      <div class="score-card-value">
+        <span class="score-num" id="compatScore">--</span>
+        <span class="score-unit">点</span>
+      </div>
+      <div class="score-bar-wrap">
+        <div class="score-bar" id="scoreBarEl"></div>
+      </div>
+      <div class="score-comment" id="scoreComment">判定中...</div>
     </div>
+
+    <!-- 運勢 -->
+    <div class="score-card">
+      <div class="score-card-label">今後6ヶ月の<br>キャリア運勢</div>
+      <div class="fortune-stars" id="fortuneStars">☆☆☆☆☆</div>
+      <div class="score-comment" id="fortuneLabel">判定中...</div>
+    </div>
+
   </div>
 </div>
 
@@ -71,9 +91,9 @@
   </div>
 </div>
 
-<!-- モザイク：転職タイミング -->
+<!-- モザイク：環境を変えるタイミング -->
 <div class="mosaic-section" style="border-bottom:none;">
-  <div class="mosaic-title">動くべきタイミング</div>
+  <div class="mosaic-title">環境を変えるタイミング</div>
   <div class="mosaic-preview-line" id="timing-preview">読み込み中...</div>
   <div class="mosaic-block" id="timing-blur">
     転職・環境変化を成功させやすい具体的なタイミングと、最初にとるべきアクション。あなたのタイプが最も動きやすい時期の条件と、準備の進め方を詳しく記載しています。
@@ -137,10 +157,10 @@
 <script src="rokusei.js"></script>
 <script src="results.js"></script>
 <script>
-// LINE OA の URL（実際のIDに差し替えること）
+// ── LINE OA の URL（実際のIDに差し替えること）──
 const LINE_OA_URL = 'https://line.me/R/ti/p/@XXXXXXXX';
 
-// MBTIタイプ日本語名
+// ── MBTIタイプ日本語名 ──
 const MBTI_NAMES = {
   INTJ: '建築家', INTP: '論理学者', ENTJ: '指揮官', ENTP: '討論者',
   INFJ: '提唱者', INFP: '仲介者',  ENFJ: '主人公', ENFP: '運動家',
@@ -149,12 +169,137 @@ const MBTI_NAMES = {
   unknown: '未診断'
 };
 
-// ページ読み込み時
+// ── MBTIキャラクター画像パス ──
+const CHAR_IMAGES = {
+  INTJ: 'images/intj.jpeg',  INTP: 'images/intp.webp',
+  ENTJ: 'images/entj.png',   ENTP: 'images/entp.webp',
+  INFJ: 'images/infj.svg',   INFP: 'images/infp.png',
+  ENFJ: 'images/enfj.webp',  ENFP: 'images/enfp.jpeg',
+  ISTJ: 'images/istj.png',   ISFJ: 'images/isfj.png',
+  ESTJ: 'images/estj.jpeg',  ESFJ: 'images/esfj.png',
+  ISTP: 'images/istp.png',   ISFP: 'images/isfp.jpg',
+  ESTP: 'images/estp.jpeg',  ESFP: 'images/esfp-entertainer.png',
+};
+
+// ── 星人別フック文（続きを見たくなる1行） ──
+const STAR_HOOKS = {
+  '土星人': {
+    compatibility: "コツコツ頑張っているのに消耗が止まらない——その「本当の原因」がデータで判明しています...",
+    idealEnv:      "積み上げ型のあなたが「ここならずっと続けられる」と感じる環境の条件が特定されました...",
+    career:        "土星人のサイクル上、今後6ヶ月はキャリアの「大きな分岐点」に入ります...",
+    timing:        "あなたが最もリスクなく環境を変えられる「タイミングの窓」が、今ちょうど開いています..."
+  },
+  '金星人': {
+    compatibility: "人と関わることが得意なはずなのに、今の職場でだけ消耗するのには明確な理由があります...",
+    idealEnv:      "あなたの対人スキルが「武器」になる環境と、ただの「便利屋」にされる環境の決定的な違いとは...",
+    career:        "金星人の今のサイクルは、行動した人だけが6ヶ月後に大きな差をつけられる特別な時期です...",
+    timing:        "縁とタイミングを味方にできる金星人——動くべき「最高の窓」が今ここに開いています..."
+  },
+  '火星人': {
+    compatibility: "情熱はあるのに空回りしている感覚——今の職場との相性の実態が、データに出ています...",
+    idealEnv:      "火星人の行動力が「成果」に直結する環境の条件は、実はとてもシンプルです...",
+    career:        "火星人の爆発力は、正しい環境に入ったとき初めて発火します。今がその「点火のとき」かもしれません...",
+    timing:        "行動力が武器の火星人——このタイミングを逃すほど、損失が大きくなるタイプです..."
+  },
+  '天王星人': {
+    compatibility: "「普通の職場になじめない」のは欠点ではなく、能力の問題です——データがそれを証明しています...",
+    idealEnv:      "あなたの独自性が「強み」として機能する環境が確かに存在します——その条件が特定されました...",
+    career:        "独自の視点を持つあなたに、今後6ヶ月でチャンスが来ます——ただし「準備した人だけ」に...",
+    timing:        "人と違うからこそ、動くべきタイミングも人と違います——それがちょうど今です..."
+  },
+  '木星人': {
+    compatibility: "成長意欲があるほど、合わない環境での消耗が加速します——今の状態、大丈夫ですか...",
+    idealEnv:      "木星人の「拡大したい」という本能がフルに発揮できる環境の条件が、明らかになっています...",
+    career:        "木星人には「伸びる時期」と「耐える時期」がある——今あなたはどちらにいるか、データが出ています...",
+    timing:        "木星人が環境を変えたとき、最速で結果が出る「最適タイミング」が特定されています..."
+  },
+  '水星人': {
+    compatibility: "どこにでも適応できる故に「本当の消耗」に気づきにくいタイプ——今の状態は大丈夫ですか...",
+    idealEnv:      "水星人の柔軟性が「価値」として評価される環境と、ただ使われるだけの環境の違いとは...",
+    career:        "水星人の情報感度は、今後6ヶ月で「誰より早く動ける」瞬間を察知できます...",
+    timing:        "適応力があるからこそ、「本当に合う環境」への移行タイミングを見極めることが重要です..."
+  }
+};
+
+const DEFAULT_HOOKS = {
+  compatibility: "今の職場との相性——診断データに、見逃せない内容が記録されています...",
+  idealEnv:      "あなたが最も力を発揮できる環境の「絶対条件」が判明しました...",
+  career:        "今後6ヶ月のキャリア動向——このタイプには重要な転機が近づいています...",
+  timing:        "環境を変えるべき最適タイミング——あなたの「窓」は今開いています..."
+};
+
+// ── 相性スコア・運勢算出 ──
+function getScoreData(star, mbti) {
+  const mbtiBase = {
+    ENTJ:68, ESTJ:65, ISTJ:62, INTJ:59,
+    ENFJ:57, ESFJ:56, ESTP:54, INTP:50,
+    ENTP:52, ISTP:51, ISFJ:55, ISFP:46,
+    ENFP:50, INFJ:43, INFP:39, ESFP:52
+  };
+  const starAdj = {
+    '土星人': 3, '金星人': 6, '火星人': -1,
+    '天王星人': -4, '木星人': 5, '水星人': 2
+  };
+  const base = mbtiBase[mbti] || 50;
+  const adj  = starAdj[star]  || 0;
+
+  // 組み合わせによる揺らぎ（-4〜+4、再現性あり）
+  const key = (star || '') + (mbti || '');
+  let h = 0;
+  for (let i = 0; i < key.length; i++) h = (h * 31 + key.charCodeAt(i)) & 0xFFFF;
+  const variation = (h % 9) - 4;
+
+  const compat = Math.max(28, Math.min(72, base + adj + variation));
+
+  // 運勢星数（2〜4）
+  const starFortune = {
+    '土星人': 3, '金星人': 4, '火星人': 3,
+    '天王星人': 3, '木星人': 4, '水星人': 3
+  };
+  const mbtiFortuneAdj = {
+    ENFJ:1, ENTJ:1, ENFP:0, ENTP:0,
+    INFJ:-1, INFP:-1, INTJ:0, INTP:0,
+    ESTJ:0, ESFJ:0, ESTP:0, ESFP:0,
+    ISTJ:0, ISFJ:0, ISTP:0, ISFP:-1
+  };
+  const fortune = Math.max(2, Math.min(4,
+    (starFortune[star] || 3) + (mbtiFortuneAdj[mbti] || 0)
+  ));
+
+  return { compat, fortune };
+}
+
+function getScoreComment(score) {
+  if (score >= 65) return "相性は比較的良好です";
+  if (score >= 50) return "やや消耗している可能性あり";
+  if (score >= 38) return "消耗パターンが見られます";
+  return "相性に課題があります";
+}
+
+function getFortuneLabel(stars) {
+  const labels = { 2:'上昇の準備期', 3:'動きが出やすい時期', 4:'追い風が来ています' };
+  return labels[stars] || '転換の兆しあり';
+}
+
+function renderStars(count) {
+  return '★'.repeat(count) + '☆'.repeat(5 - count);
+}
+
+// ── ページ読み込み時 ──
 window.onload = function() {
-  const params = new URLSearchParams(window.location.search);
+  const params   = new URLSearchParams(window.location.search);
   const star     = params.get('star')     || '';
   const starFull = params.get('starFull') || star;
   const mbti     = params.get('mbti')     || 'unknown';
+
+  // キャラクター画像
+  const charSrc = CHAR_IMAGES[mbti];
+  if (charSrc) {
+    const img = document.getElementById('resultCharImg');
+    img.src = charSrc;
+    img.alt = mbti;
+    img.style.display = 'block';
+  }
 
   // タイプ表示
   document.getElementById('starDisplay').textContent = starFull || '―';
@@ -162,53 +307,52 @@ window.onload = function() {
   document.getElementById('mbtiNameDisplay').textContent = MBTI_NAMES[mbti] || '';
 
   // タイプ紹介文
-  const typeSummary = getTypeSummary(star, mbti);
-  document.getElementById('typeSummary').textContent = typeSummary;
+  document.getElementById('typeSummary').textContent = getTypeSummary(star, mbti);
 
-  // 診断結果を取得してモザイク表示
+  // スコア・運勢 表示
+  const { compat, fortune } = getScoreData(star, mbti);
+  document.getElementById('compatScore').textContent = compat;
+  document.getElementById('scoreComment').textContent = getScoreComment(compat);
+  document.getElementById('fortuneStars').textContent = renderStars(fortune);
+  document.getElementById('fortuneLabel').textContent = getFortuneLabel(fortune);
+
+  // スコアバーのカラーと幅（遅延アニメーション）
+  const barEl = document.getElementById('scoreBarEl');
+  const pct   = compat;
+  const barColor = compat >= 55
+    ? 'linear-gradient(90deg, #29B6F6 0%, #0288D1 100%)'
+    : compat >= 40
+    ? 'linear-gradient(90deg, #F9A825 0%, #F57F17 100%)'
+    : 'linear-gradient(90deg, #EF5350 0%, #B71C1C 100%)';
+  barEl.style.background = barColor;
+  setTimeout(() => { barEl.style.width = pct + '%'; }, 300);
+
+  // フック文 + フル結果テキスト（モザイク）
   const result = getResult(star, mbti);
-  populateResults(result);
+  populateResults(result, star, mbti);
 
-  // LINEボタンのURLにパラメータを付与（どのタイプか追跡用）
+  // LINEボタン
   document.getElementById('lineBtn').href =
     LINE_OA_URL + '?from=shindan&star=' + encodeURIComponent(star) + '&mbti=' + encodeURIComponent(mbti);
 };
 
-// 1文目（。まで）とそれ以降を分割する
-function splitFirstSentence(text) {
-  if (!text) return { first: '', rest: '' };
-  const idx = text.indexOf('。');
-  if (idx === -1) {
-    // 。がない場合は全体を表示
-    return { first: text, rest: '' };
-  }
-  return {
-    first: text.substring(0, idx + 1),
-    rest:  text.substring(idx + 1).trim()
-  };
-}
+// フック文をプレビュー行に、フルテキストをモザイクブロックに設定
+function populateResults(result, star, mbti) {
+  const hooks = STAR_HOOKS[star] || DEFAULT_HOOKS;
 
-// 各結果をDOMに反映（1文目=クリア表示 / 残り=モザイク）
-function populateResults(result) {
-  const fields = [
-    { previewId: 'compat-preview',  blurId: 'compat-blur',  text: result.compatibility },
-    { previewId: 'env-preview',     blurId: 'env-blur',     text: result.idealEnv },
-    { previewId: 'career-preview',  blurId: 'career-blur',  text: result.career },
-    { previewId: 'timing-preview',  blurId: 'timing-blur',  text: result.timing },
+  const sections = [
+    { previewId:'compat-preview',  blurId:'compat-blur',  hook: hooks.compatibility, full: result.compatibility },
+    { previewId:'env-preview',     blurId:'env-blur',     hook: hooks.idealEnv,      full: result.idealEnv },
+    { previewId:'career-preview',  blurId:'career-blur',  hook: hooks.career,        full: result.career },
+    { previewId:'timing-preview',  blurId:'timing-blur',  hook: hooks.timing,        full: result.timing },
   ];
 
-  fields.forEach(({ previewId, blurId, text }) => {
-    const split = splitFirstSentence(text || '');
-    const previewEl = document.getElementById(previewId);
-    const blurEl    = document.getElementById(blurId);
-    if (previewEl) previewEl.textContent = split.first || '（データを読み込み中）';
-    if (blurEl && split.rest) blurEl.textContent = split.rest;
+  sections.forEach(({ previewId, blurId, hook, full }) => {
+    const p = document.getElementById(previewId);
+    const b = document.getElementById(blurId);
+    if (p) p.textContent = hook || '（データ読み込み中）';
+    if (b) b.textContent = full || b.textContent;
   });
-
-  // プレビューカードのテキスト（timingの1文目を使用）
-  const timingSplit = splitFirstSentence(result.timing || '');
-  document.getElementById('previewText').textContent =
-    timingSplit.first || 'あなたのタイプに合った環境を見つける時期が来ています。';
 }
 
 function getTypeSummary(star, mbti) {

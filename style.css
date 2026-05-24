@@ -841,7 +841,232 @@ body {
 
 /* ── レスポンシブ調整 ── */
 @media (max-width: 360px) {
-  .header h1 { font-size: 19px; }
-  .mbti-btn  { font-size: 12px; }
-  .char-strip img { width: 46px; height: 46px; }
+  .hero-title { font-size: 23px; }
+  .mbti-btn   { font-size: 12px; }
+  .char-item img { width: 58px; height: 58px; }
+  .score-num  { font-size: 30px; }
+}
+
+/* ══════════════════════════════════════════
+   ▼ 追加スタイル
+   ══════════════════════════════════════════ */
+
+/* ── index.html ヘッダー 強化版 ── */
+.hero-title {
+  font-size: 27px;
+  font-weight: 900;
+  line-height: 1.35;
+  color: var(--text-main);
+  margin-bottom: 14px;
+  letter-spacing: -0.3px;
+}
+
+.title-highlight {
+  color: var(--sky-dark);
+  position: relative;
+  display: inline-block;
+  padding-bottom: 2px;
+}
+
+.title-highlight::after {
+  content: '';
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: var(--yellow);
+  border-radius: 2px;
+}
+
+.hero-sub {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.8;
+  margin-bottom: 18px;
+}
+
+/* キャラクター大型ショーケース */
+.char-showcase {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin: 22px 0 20px;
+}
+
+.char-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+}
+
+.char-item img {
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid white;
+  box-shadow: 0 4px 18px rgba(41,182,246,0.28);
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.char-item img:hover {
+  transform: scale(1.1) translateY(-4px);
+  box-shadow: 0 8px 24px rgba(41,182,246,0.38);
+}
+
+.char-type {
+  font-size: 10px;
+  color: var(--sky-dark);
+  font-weight: 700;
+  letter-spacing: 1px;
+}
+
+/* トラストバッジ */
+.header-trust {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  background: rgba(255,255,255,0.85);
+  border: 1px solid rgba(41,182,246,0.25);
+  border-radius: 24px;
+  padding: 8px 18px;
+  margin-top: 6px;
+  flex-wrap: wrap;
+}
+
+.trust-item {
+  font-size: 12px;
+  color: var(--text-main);
+  font-weight: 700;
+}
+
+.trust-sep {
+  color: var(--border);
+  font-size: 14px;
+}
+
+/* 現在の仕事 入力フィールド */
+.job-input {
+  width: 100%;
+  background: var(--bg-input);
+  border: 1.5px solid var(--border);
+  color: var(--text-main);
+  padding: 14px 16px;
+  border-radius: 10px;
+  font-size: 14px;
+  font-family: inherit;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.job-input:focus {
+  outline: none;
+  border-color: var(--sky);
+  box-shadow: 0 0 0 3px rgba(41,182,246,0.15);
+}
+
+.job-input::placeholder {
+  color: var(--text-muted);
+}
+
+/* ── result.html キャラクター画像 ── */
+.result-char-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 14px 0 18px;
+}
+
+.result-char-img {
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 4px solid white;
+  box-shadow: 0 6px 24px rgba(41,182,246,0.32);
+  animation: fadeIn 0.5s ease;
+}
+
+/* ── スコア・運勢 表示 ── */
+.score-reveal-section {
+  padding: 22px 20px;
+  border-bottom: 1px solid var(--border);
+  background: white;
+}
+
+.score-reveal-label {
+  font-size: 11px;
+  color: var(--sky-dark);
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+}
+
+.score-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+
+.score-card {
+  background: var(--bg-main);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 14px 12px;
+  text-align: center;
+}
+
+.score-card-label {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-bottom: 8px;
+  line-height: 1.4;
+}
+
+.score-card-value {
+  margin-bottom: 6px;
+  line-height: 1;
+}
+
+.score-num {
+  font-size: 38px;
+  font-weight: 900;
+  color: var(--sky-dark);
+}
+
+.score-unit {
+  font-size: 15px;
+  font-weight: 700;
+  color: var(--text-muted);
+  margin-left: 2px;
+}
+
+.score-bar-wrap {
+  height: 5px;
+  background: var(--sky-light);
+  border-radius: 10px;
+  overflow: hidden;
+  margin: 8px 0 6px;
+}
+
+.score-bar {
+  height: 100%;
+  border-radius: 10px;
+  width: 0%;
+  transition: width 1.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.score-comment {
+  font-size: 11px;
+  color: var(--text-muted);
+  line-height: 1.4;
+  margin-top: 4px;
+}
+
+.fortune-stars {
+  font-size: 24px;
+  letter-spacing: 3px;
+  margin: 8px 0 6px;
+  color: var(--yellow-dark);
 }

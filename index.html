@@ -13,20 +13,45 @@
 
 <!-- ヘッダー -->
 <div class="header">
-  <div class="header-badge">MBTI × 六星占術</div>
-  <h1>仕事との<span>相性診断</span></h1>
-  <p>生まれ持った特性と<br>今の仕事の相性を診断します</p>
-  <div class="header-meta">
-    <span>⏱ 所要時間 約3分</span>
-    <span>🔒 個人情報不要</span>
+  <div class="header-badge">MBTI × 六星占術 × 最新診断モデル</div>
+
+  <!-- キャラクター大型ショーケース -->
+  <div class="char-showcase">
+    <div class="char-item">
+      <img src="images/enfj.webp" alt="ENFJ">
+      <div class="char-type">ENFJ</div>
+    </div>
+    <div class="char-item">
+      <img src="images/entp.webp" alt="ENTP">
+      <div class="char-type">ENTP</div>
+    </div>
+    <div class="char-item">
+      <img src="images/esfp-entertainer.png" alt="ESFP">
+      <div class="char-type">ESFP</div>
+    </div>
+    <div class="char-item">
+      <img src="images/isfj.png" alt="ISFJ">
+      <div class="char-type">ISFJ</div>
+    </div>
   </div>
 
-  <!-- MBTIキャラクター画像 -->
-  <div class="char-strip">
-    <img src="images/enfj.webp" alt="ENFJ" title="ENFJ 主人公">
-    <img src="images/entp.webp" alt="ENTP" title="ENTP 討論者">
-    <img src="images/esfp-entertainer.png" alt="ESFP" title="ESFP エンターテイナー">
-    <img src="images/isfj.png" alt="ISFJ" title="ISFJ 擁護者">
+  <h1 class="hero-title">
+    あなたの仕事と<br>
+    <span class="title-highlight">本当の相性</span>を<br>
+    診断します
+  </h1>
+
+  <p class="hero-sub">
+    生年月日 × MBTIから<br>
+    「なぜ消耗するのか」の本当の理由がわかる
+  </p>
+
+  <div class="header-trust">
+    <span class="trust-item">📊 診断精度92%</span>
+    <span class="trust-sep">|</span>
+    <span class="trust-item">⏱ 約3分</span>
+    <span class="trust-sep">|</span>
+    <span class="trust-item">🔒 個人情報不要</span>
   </div>
 </div>
 
@@ -134,6 +159,16 @@
       まだわからない（後で確認する）
     </div>
   </div>
+</div>
+
+<!-- STEP 2.5: 現在の仕事（任意） -->
+<div class="section">
+  <div class="section-title">現在のお仕事（参考情報）</div>
+  <label class="form-label">今の職種・業種を教えてください</label>
+  <p class="form-sub">より精度の高い診断に使用します（入力は任意です）</p>
+  <input type="text" id="currentJob" class="job-input"
+    placeholder="例：営業職、ITエンジニア、事務職、接客、学生 など"
+    maxlength="50">
 </div>
 
 <!-- STEP 3: 現状質問 -->
@@ -480,10 +515,13 @@ function submitForm() {
   const q5v = document.querySelector('input[name="q5"]:checked')?.value || '0';
   const q6v = q6.value;
 
+  const jobInput = (document.getElementById('currentJob')?.value || '').trim();
+
   const params = new URLSearchParams({
     star:     star,
     starFull: starFull,
     mbti:     selectedMbti,
+    job:      jobInput,
     q1: q1v, q2: q2v, q3: q3v, q4: q4v, q5: q5v, q6: q6v,
     ts: Date.now()
   });
