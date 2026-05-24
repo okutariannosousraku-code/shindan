@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>診断結果 | 仕事との相性診断</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+
+  <style>
+    /* 結果ページ固有スタイル */
+    .reveal-hint {
+      text-align: center;
+      padding: 20px;
+      font-size: 13px;
+      color: #C41E3A;
+      font-weight: 700;
+      letter-spacing: 1px;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .step-flow {
+      background: #140505;
+      border: 1px solid #3a1010;
+      border-radius: 10px;
+      padding: 16px;
+      margin: 16px 0;
+    }
+
+    .step-flow-item {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      padding: 8px 0;
+      border-bottom: 1px solid #2a0808;
+      font-size: 13px;
+      color: #aaaaaa;
+    }
+
+    .step-flow-item:last-child { border-bottom: none; }
+
+    .step-num {
+      background: #C41E3A;
+      color: white;
+      font-size: 11px;
+      font-weight: 900;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    /* お試しプレビュー（モザイクなし1枚目）*/
+    .preview-card {
+      background: #140505;
+      border: 1px solid #E8C97E;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 8px;
+    }
+
+    .preview-card .preview-label {
+      font-size: 10px;
+      color: #E8C97E;
+      letter-spacing: 2px;
+      margin-bottom: 8px;
+    }
+
+    .preview-card .preview-text {
+      font-size: 14px;
+      line-height: 1.8;
+      color: #ffffff;
+    }
+  </style>
+</head>
+<body>
+
+<!-- 結果ヘッダー -->
+<div class="result-header fade-in">
+  <div class="result-badge">診断完了</div>
+  <p style="font-size:13px; color:#aaa; margin-bottom:12px;">あなたのタイプ</p>
+
+  <div class="result-type-display">
+    <span class="star" id="starDisplay">―</span>
+    <span class="cross">×</span>
+    <span class="mbti" id="mbtiDisplay">―</span>
+    <span class="mbti-name" id="mbtiNameDisplay">―</span>
+  </div>
+
+  <p style="font-size:13px; color:#aaa; margin-top:12px; line-height:1.8;" id="typeSummary">
+    診断データを読み込んでいます...
+  </p>
+</div>
+
+<!-- プレビュー（1項目だけ無料で見せる） -->
+<div class="mosaic-section fade-in" style="border-bottom:1px solid #3a1010;">
+  <div class="mosaic-title" style="color:#E8C97E; font-size:13px;">
+    ▼ 診断結果のプレビュー（一部公開）
+  </div>
+  <div class="preview-card">
+    <div class="preview-label">TODAY'S POINT</div>
+    <div class="preview-text" id="previewText">
+      読み込み中...
+    </div>
+  </div>
+</div>
+
+<!-- モザイク：今の職場との相性 -->
+<div class="mosaic-section">
+  <div class="mosaic-title">今の職場との相性</div>
+  <div class="mosaic-block" id="mosaic1">
+    今の職場との相性スコアと具体的な消耗ポイント。あなたのタイプが今の環境でどれだけ力を発揮できているか、3段階で判定します。消耗パターンの根本原因も解説。
+  </div>
+  <div class="mosaic-block">
+    タイプと環境の不一致がどこに出ているか。「なぜ毎日がしんどいのか」の本当の理由がここに書いてあります。
+  </div>
+</div>
+
+<!-- モザイク：向いている環境 -->
+<div class="mosaic-section">
+  <div class="mosaic-title">あなたに向いている環境</div>
+  <div class="mosaic-block" id="mosaic2">
+    あなたのタイプが最大限に力を発揮できる職場環境の条件。業種・職種・組織文化の3つの視点から具体的に解説します。
+  </div>
+  <div class="mosaic-block">
+    合う環境に入ったとき、あなたのエネルギーがどう変わるか。実際の変化パターンを解説します。
+  </div>
+</div>
+
+<!-- モザイク：キャリア傾向 -->
+<div class="mosaic-section">
+  <div class="mosaic-title">今後6ヶ月のキャリア傾向</div>
+  <div class="mosaic-block" id="mosaic3">
+    六星占術×MBTIから見た、今後6ヶ月の動き方。動くべきタイミング、準備すべきこと、注意すべき時期を具体的にお伝えします。
+  </div>
+  <div class="mosaic-block">
+    今の状況を放置した場合の3ヶ月後・6ヶ月後のリスク。早期に動くことで変わるシナリオを解説します。
+  </div>
+</div>
+
+<!-- モザイク：転職タイミング -->
+<div class="mosaic-section" style="border-bottom:none;">
+  <div class="mosaic-title">動くべきタイミング</div>
+  <div class="mosaic-block" id="mosaic4">
+    あなたのタイプが転職・環境変化を成功させやすい具体的なタイミングと、最初にとるべきアクション。
+  </div>
+</div>
+
+<div class="reveal-hint">
+  ↑ すべてLINE登録で解除されます
+</div>
+
+<!-- LINE誘導CTA -->
+<div class="line-cta-section">
+  <div class="line-lock-label">🔒 LINE登録で全部見れます</div>
+
+  <h2 class="line-cta-title">
+    モザイクを外して<br>
+    全部確認してください
+  </h2>
+
+  <div class="line-benefits">
+    <div class="line-benefit-item">
+      <span class="check">✅</span>
+      <span>診断結果のモザイクが全て解除される</span>
+    </div>
+    <div class="line-benefit-item">
+      <span class="check">✅</span>
+      <span>あなたのタイプに合う求人の傾向がわかる</span>
+    </div>
+    <div class="line-benefit-item">
+      <span class="check">✅</span>
+      <span>キャリア相談（無料）の案内が届く</span>
+    </div>
+    <div class="line-benefit-item">
+      <span class="check">✅</span>
+      <span>同じタイプが環境を変えた事例が届く</span>
+    </div>
+  </div>
+
+  <a class="line-btn" href="#" id="lineBtn" target="_blank">
+    LINEで全部見る →
+  </a>
+
+  <div class="step-flow">
+    <div class="step-flow-item">
+      <div class="step-num">1</div>
+      <span>上のボタンからLINEを追加する</span>
+    </div>
+    <div class="step-flow-item">
+      <div class="step-num">2</div>
+      <span>自動でメッセージが届く（30秒以内）</span>
+    </div>
+    <div class="step-flow-item">
+      <div class="step-num">3</div>
+      <span>メッセージ内のURLから全結果を確認</span>
+    </div>
+  </div>
+
+  <p class="line-note">※ 登録は無料です。不要になったらいつでも退会できます</p>
+</div>
+
+<script src="rokusei.js"></script>
+<script src="results.js"></script>
+<script>
+// LINE OA の URL（実際のIDに差し替えること）
+const LINE_OA_URL = 'https://line.me/R/ti/p/@XXXXXXXX';
+
+// MBTIタイプ日本語名
+const MBTI_NAMES = {
+  INTJ: '建築家', INTP: '論理学者', ENTJ: '指揮官', ENTP: '討論者',
+  INFJ: '提唱者', INFP: '仲介者',  ENFJ: '主人公', ENFP: '運動家',
+  ISTJ: '管理者', ISFJ: '擁護者',  ESTJ: '幹部',   ESFJ: '領事',
+  ISTP: '巨匠',   ISFP: '冒険者',  ESTP: '起業家', ESFP: 'エンターテイナー',
+  unknown: '未診断'
+};
+
+// ページ読み込み時
+window.onload = function() {
+  const params = new URLSearchParams(window.location.search);
+  const star     = params.get('star')     || '';
+  const starFull = params.get('starFull') || star;
+  const mbti     = params.get('mbti')     || 'unknown';
+
+  // タイプ表示
+  document.getElementById('starDisplay').textContent = starFull || '―';
+  document.getElementById('mbtiDisplay').textContent = mbti !== 'unknown' ? mbti : '未選択';
+  document.getElementById('mbtiNameDisplay').textContent = MBTI_NAMES[mbti] || '';
+
+  // タイプ紹介文
+  const typeSummary = getTypeSummary(star, mbti);
+  document.getElementById('typeSummary').textContent = typeSummary;
+
+  // プレビューテキスト（相性の一言だけ見せる）
+  const result = getResult(star, mbti);
+  document.getElementById('previewText').textContent =
+    result.timing || 'あなたのタイプに合った環境を見つける時期が来ています。';
+
+  // LINEボタンのURLにパラメータを付与（どのタイプか追跡用）
+  document.getElementById('lineBtn').href =
+    LINE_OA_URL + '?from=shindan&star=' + encodeURIComponent(star) + '&mbti=' + encodeURIComponent(mbti);
+};
+
+function getTypeSummary(star, mbti) {
+  if (!star || !mbti || mbti === 'unknown') {
+    return 'あなたの生年月日とMBTIタイプから、仕事との相性を診断しました。';
+  }
+  const starCopy = ROKUSEI_COPY[star] || '';
+  return `${star} × ${mbti} の組み合わせは、${starCopy}特性を持つタイプです。`;
+}
+</script>
+</body>
+</html>
