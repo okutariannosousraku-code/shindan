@@ -9,72 +9,7 @@
   <link rel="stylesheet" href="style.css">
 
   <style>
-    /* 結果ページ固有スタイル */
-    .reveal-hint {
-      text-align: center;
-      padding: 20px;
-      font-size: 13px;
-      color: #C41E3A;
-      font-weight: 700;
-      letter-spacing: 1px;
-      animation: pulse 2s ease-in-out infinite;
-    }
-
-    .step-flow {
-      background: #140505;
-      border: 1px solid #3a1010;
-      border-radius: 10px;
-      padding: 16px;
-      margin: 16px 0;
-    }
-
-    .step-flow-item {
-      display: flex;
-      gap: 12px;
-      align-items: flex-start;
-      padding: 8px 0;
-      border-bottom: 1px solid #2a0808;
-      font-size: 13px;
-      color: #aaaaaa;
-    }
-
-    .step-flow-item:last-child { border-bottom: none; }
-
-    .step-num {
-      background: #C41E3A;
-      color: white;
-      font-size: 11px;
-      font-weight: 900;
-      width: 22px;
-      height: 22px;
-      border-radius: 50%;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-
-    /* お試しプレビュー（モザイクなし1枚目）*/
-    .preview-card {
-      background: #140505;
-      border: 1px solid #E8C97E;
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 8px;
-    }
-
-    .preview-card .preview-label {
-      font-size: 10px;
-      color: #E8C97E;
-      letter-spacing: 2px;
-      margin-bottom: 8px;
-    }
-
-    .preview-card .preview-text {
-      font-size: 14px;
-      line-height: 1.8;
-      color: #ffffff;
-    }
+    /* result.html 固有スタイル（style.css で未定義の補完） */
   </style>
 </head>
 <body>
@@ -112,41 +47,36 @@
 <!-- モザイク：今の職場との相性 -->
 <div class="mosaic-section">
   <div class="mosaic-title">今の職場との相性</div>
-  <div class="mosaic-block" id="mosaic1">
-    今の職場との相性スコアと具体的な消耗ポイント。あなたのタイプが今の環境でどれだけ力を発揮できているか、3段階で判定します。消耗パターンの根本原因も解説。
-  </div>
-  <div class="mosaic-block">
-    タイプと環境の不一致がどこに出ているか。「なぜ毎日がしんどいのか」の本当の理由がここに書いてあります。
+  <div class="mosaic-preview-line" id="compat-preview">読み込み中...</div>
+  <div class="mosaic-block" id="compat-blur">
+    消耗パターンの根本原因と今の環境でどれだけ力を発揮できているか3段階で判定します。タイプと環境の不一致がどこに出ているか、なぜ毎日がしんどいのかの本当の理由を詳しく解説します。あなたの特性が今の職場でどう作用しているかを具体的に分析した結果がここに記載されています。
   </div>
 </div>
 
 <!-- モザイク：向いている環境 -->
 <div class="mosaic-section">
   <div class="mosaic-title">あなたに向いている環境</div>
-  <div class="mosaic-block" id="mosaic2">
-    あなたのタイプが最大限に力を発揮できる職場環境の条件。業種・職種・組織文化の3つの視点から具体的に解説します。
-  </div>
-  <div class="mosaic-block">
-    合う環境に入ったとき、あなたのエネルギーがどう変わるか。実際の変化パターンを解説します。
+  <div class="mosaic-preview-line" id="env-preview">読み込み中...</div>
+  <div class="mosaic-block" id="env-blur">
+    業種・職種・組織文化の3つの視点から最大限に力を発揮できる職場環境の条件を具体的に解説します。合う環境に入ったとき、あなたのエネルギーがどう変わるか。実際の変化パターンと向いていない環境との違いを明確に説明します。
   </div>
 </div>
 
 <!-- モザイク：キャリア傾向 -->
 <div class="mosaic-section">
   <div class="mosaic-title">今後6ヶ月のキャリア傾向</div>
-  <div class="mosaic-block" id="mosaic3">
-    六星占術×MBTIから見た、今後6ヶ月の動き方。動くべきタイミング、準備すべきこと、注意すべき時期を具体的にお伝えします。
-  </div>
-  <div class="mosaic-block">
-    今の状況を放置した場合の3ヶ月後・6ヶ月後のリスク。早期に動くことで変わるシナリオを解説します。
+  <div class="mosaic-preview-line" id="career-preview">読み込み中...</div>
+  <div class="mosaic-block" id="career-blur">
+    動くべきタイミング、準備すべきこと、注意すべき時期を具体的にお伝えします。今の状況を放置した場合の3ヶ月後・6ヶ月後のリスクと、早期に動くことで変わるシナリオを詳しく解説します。
   </div>
 </div>
 
 <!-- モザイク：転職タイミング -->
 <div class="mosaic-section" style="border-bottom:none;">
   <div class="mosaic-title">動くべきタイミング</div>
-  <div class="mosaic-block" id="mosaic4">
-    あなたのタイプが転職・環境変化を成功させやすい具体的なタイミングと、最初にとるべきアクション。
+  <div class="mosaic-preview-line" id="timing-preview">読み込み中...</div>
+  <div class="mosaic-block" id="timing-blur">
+    転職・環境変化を成功させやすい具体的なタイミングと、最初にとるべきアクション。あなたのタイプが最も動きやすい時期の条件と、準備の進め方を詳しく記載しています。
   </div>
 </div>
 
@@ -235,15 +165,51 @@ window.onload = function() {
   const typeSummary = getTypeSummary(star, mbti);
   document.getElementById('typeSummary').textContent = typeSummary;
 
-  // プレビューテキスト（相性の一言だけ見せる）
+  // 診断結果を取得してモザイク表示
   const result = getResult(star, mbti);
-  document.getElementById('previewText').textContent =
-    result.timing || 'あなたのタイプに合った環境を見つける時期が来ています。';
+  populateResults(result);
 
   // LINEボタンのURLにパラメータを付与（どのタイプか追跡用）
   document.getElementById('lineBtn').href =
     LINE_OA_URL + '?from=shindan&star=' + encodeURIComponent(star) + '&mbti=' + encodeURIComponent(mbti);
 };
+
+// 1文目（。まで）とそれ以降を分割する
+function splitFirstSentence(text) {
+  if (!text) return { first: '', rest: '' };
+  const idx = text.indexOf('。');
+  if (idx === -1) {
+    // 。がない場合は全体を表示
+    return { first: text, rest: '' };
+  }
+  return {
+    first: text.substring(0, idx + 1),
+    rest:  text.substring(idx + 1).trim()
+  };
+}
+
+// 各結果をDOMに反映（1文目=クリア表示 / 残り=モザイク）
+function populateResults(result) {
+  const fields = [
+    { previewId: 'compat-preview',  blurId: 'compat-blur',  text: result.compatibility },
+    { previewId: 'env-preview',     blurId: 'env-blur',     text: result.idealEnv },
+    { previewId: 'career-preview',  blurId: 'career-blur',  text: result.career },
+    { previewId: 'timing-preview',  blurId: 'timing-blur',  text: result.timing },
+  ];
+
+  fields.forEach(({ previewId, blurId, text }) => {
+    const split = splitFirstSentence(text || '');
+    const previewEl = document.getElementById(previewId);
+    const blurEl    = document.getElementById(blurId);
+    if (previewEl) previewEl.textContent = split.first || '（データを読み込み中）';
+    if (blurEl && split.rest) blurEl.textContent = split.rest;
+  });
+
+  // プレビューカードのテキスト（timingの1文目を使用）
+  const timingSplit = splitFirstSentence(result.timing || '');
+  document.getElementById('previewText').textContent =
+    timingSplit.first || 'あなたのタイプに合った環境を見つける時期が来ています。';
+}
 
 function getTypeSummary(star, mbti) {
   if (!star || !mbti || mbti === 'unknown') {

@@ -20,6 +20,14 @@
     <span>⏱ 所要時間 約3分</span>
     <span>🔒 個人情報不要</span>
   </div>
+
+  <!-- MBTIキャラクター画像 -->
+  <div class="char-strip">
+    <img src="images/enfj.webp" alt="ENFJ" title="ENFJ 主人公">
+    <img src="images/entp.webp" alt="ENTP" title="ENTP 討論者">
+    <img src="images/esfp-entertainer.png" alt="ESFP" title="ESFP エンターテイナー">
+    <img src="images/isfj.png" alt="ISFJ" title="ISFJ 擁護者">
+  </div>
 </div>
 
 <!-- STEP 1: 生年月日 -->
@@ -308,7 +316,29 @@
 <!-- ローディング -->
 <div class="loading-screen" id="loadingScreen">
   <div class="loading-orb"></div>
-  <p class="loading-text">診断中...</p>
+  <div class="loading-title">診断中...</div>
+
+  <div class="loading-steps">
+    <div class="loading-step" id="ls1">
+      <span class="ls-icon"></span>生年月日を確認中...
+    </div>
+    <div class="loading-step" id="ls2">
+      <span class="ls-icon"></span>六星占術の星人を判定中...
+    </div>
+    <div class="loading-step" id="ls3">
+      <span class="ls-icon"></span>MBTIの認知機能を分析中...
+    </div>
+    <div class="loading-step" id="ls4">
+      <span class="ls-icon"></span>仕事との相性を計算中...
+    </div>
+    <div class="loading-step" id="ls5">
+      <span class="ls-icon"></span>診断結果をまとめています...
+    </div>
+  </div>
+
+  <div class="loading-progress-wrap">
+    <div class="loading-bar" id="loadingBar"></div>
+  </div>
 </div>
 
 <script src="rokusei.js"></script>
@@ -321,7 +351,27 @@ let calculatedStar = null;
 
 window.onload = function() {
   initDateSelects();
+  initRadioFeedback();
 };
+
+// ────────────────────────────────────
+// ラジオボタン 押しごたえ強化
+// ────────────────────────────────────
+function initRadioFeedback() {
+  document.querySelectorAll('.radio-option').forEach(option => {
+    option.addEventListener('click', function() {
+      // 同じname内の選択解除
+      const radio = this.querySelector('input[type="radio"]');
+      if (!radio) return;
+      const name = radio.name;
+      document.querySelectorAll(`input[name="${name}"]`).forEach(r => {
+        r.closest('.radio-option').classList.remove('radio-selected');
+      });
+      // 選択エフェクト
+      this.classList.add('radio-selected');
+    });
+  });
+}
 
 function initDateSelects() {
   const yearSel  = document.getElementById('year');
@@ -420,18 +470,15 @@ function submitForm() {
     return;
   }
 
-  // ローディング表示
-  document.getElementById('loadingScreen').classList.add('active');
-
   // URLパラメータ構築
-  const star    = calculatedStar ? calculatedStar.short : '';
+  const star     = calculatedStar ? calculatedStar.short : '';
   const starFull = calculatedStar ? calculatedStar.name : '';
-  const q1v  = q1 ? q1.value : '0';
-  const q2v  = document.querySelector('input[name="q2"]:checked')?.value || '0';
-  const q3v  = document.querySelector('input[name="q3"]:checked')?.value || '0';
-  const q4v  = document.querySelector('input[name="q4"]:checked')?.value || '0';
-  const q5v  = document.querySelector('input[name="q5"]:checked')?.value || '0';
-  const q6v  = q6.value;
+  const q1v = q1 ? q1.value : '0';
+  const q2v = document.querySelector('input[name="q2"]:checked')?.value || '0';
+  const q3v = document.querySelector('input[name="q3"]:checked')?.value || '0';
+  const q4v = document.querySelector('input[name="q4"]:checked')?.value || '0';
+  const q5v = document.querySelector('input[name="q5"]:checked')?.value || '0';
+  const q6v = q6.value;
 
   const params = new URLSearchParams({
     star:     star,
@@ -441,10 +488,56 @@ function submitForm() {
     ts: Date.now()
   });
 
-  // 2秒後にリダイレクト（演出）
-  setTimeout(() => {
-    window.location.href = 'result.html?' + params.toString();
-  }, 2000);
+  // ローディング表示 → 5秒アニメーション
+  document.getElementById('loadingScreen').classList.add('active');
+  startLoadingAnimation(params);
+}
+
+// ────────────────────────────────────
+// 5秒ローディングアニメーション
+// ────────────────────────────────────
+function startLoadingAnimation(params) {
+  const steps    = ['ls1','ls2','ls3','ls4','ls5'];
+  const bar      = document.getElementById('loadingBar');
+  const TOTAL_MS = 5200;
+  const STEP_MS  = 900;   // 各ステップの表示時間
+
+  let currentStep = 0;
+
+  function activateStep(idx) {
+    // 前のステップをdoneに
+    if (idx > 0) {
+      document.getElementById(steps[idx - 1]).classList.remove('ls-active');
+      document.getElementById(steps[idx - 1]).classList.add('ls-done');
+    }
+    // 現在のステップをactiveに
+    if (idx < steps.length) {
+      document.getElementById(steps[idx]).classList.add('ls-active');
+    }
+    // プログレスバー更新
+    const pct = Math.min(((idx + 1) / steps.length) * 92, 92);
+    bar.style.width = pct + '%';
+  }
+
+  // 最初のステップをすぐ表示
+  activateStep(0);
+
+  const timer = setInterval(() => {
+    currentStep++;
+    if (currentStep < steps.length) {
+      activateStep(currentStep);
+    } else {
+      clearInterval(timer);
+      // 最後のステップをdoneに、バー100%
+      document.getElementById(steps[steps.length - 1]).classList.remove('ls-active');
+      document.getElementById(steps[steps.length - 1]).classList.add('ls-done');
+      bar.style.width = '100%';
+      // リダイレクト
+      setTimeout(() => {
+        window.location.href = 'result.html?' + params.toString();
+      }, 500);
+    }
+  }, STEP_MS);
 }
 </script>
 </body>

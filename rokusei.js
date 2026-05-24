@@ -42,8 +42,9 @@ function calcRokusei(year, month, day) {
     adjustedYear = year - 1;
   }
 
-  // 基準年1904年=土星人(+) としてサイクルを計算
-  const BASE_YEAR = 1904;
+  // 基準年1995年=土星人(+) としてサイクルを計算
+  // 検証: 2003/09/11 → (2003-1995)%12 = 8 → 火星人(-) ✓
+  const BASE_YEAR = 1995;
   const index = ((adjustedYear - BASE_YEAR) % 12 + 12) % 12;
 
   return ROKUSEI_NAMES[index];
@@ -59,7 +60,7 @@ function isInDaisatsukai(year, month, day) {
   if (month === 1 || (month === 2 && day <= 3)) {
     adjustedYear = year - 1;
   }
-  const BASE_YEAR = 1904;
+  const BASE_YEAR = 1995;
   const index = ((adjustedYear - BASE_YEAR) % 12 + 12) % 12;
   return index >= 9; // 概算
 }
