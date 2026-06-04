@@ -10,6 +10,72 @@
 
   <style>
     /* result.html 固有スタイル（style.css で未定義の補完） */
+
+    /* ── 結果シェア セクション ── */
+    .share-section {
+      margin: 28px 16px;
+      padding: 24px 20px;
+      background: linear-gradient(160deg, #ffffff 0%, #f3f7fb 100%);
+      border: 1px solid #e3ebf3;
+      border-radius: 16px;
+      text-align: center;
+      box-shadow: 0 4px 18px rgba(2, 136, 209, 0.06);
+    }
+    .share-section-label {
+      font-size: 13px;
+      color: var(--text-muted, #889);
+      margin-bottom: 6px;
+    }
+    .share-type-line {
+      font-size: 18px;
+      font-weight: 900;
+      line-height: 1.6;
+      margin-bottom: 4px;
+      color: #1b2733;
+    }
+    .share-type-line .accent { color: #0288D1; }
+    .share-lead {
+      font-size: 13px;
+      color: var(--text-muted, #889);
+      line-height: 1.8;
+      margin: 8px 0 18px;
+    }
+    .share-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .share-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 10px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #fff;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      transition: transform .08s ease, opacity .15s ease;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .share-btn:active { transform: scale(0.97); }
+    .share-btn.x      { background: #000; }
+    .share-btn.threads{ background: #000; }
+    .share-btn.line   { background: #06C755; }
+    .share-btn.copy   { background: #5a6b7b; }
+    .share-btn .ico { font-size: 15px; line-height: 1; }
+    .share-copy-toast {
+      margin-top: 12px;
+      font-size: 12px;
+      color: #0288D1;
+      font-weight: 700;
+      opacity: 0;
+      transition: opacity .2s ease;
+    }
+    .share-copy-toast.show { opacity: 1; }
   </style>
 </head>
 <body>
@@ -62,6 +128,28 @@
     </div>
 
   </div>
+</div>
+
+<!-- 結果シェア（自己拡散ループ） -->
+<div class="share-section fade-in">
+  <div class="share-section-label">あなたの診断結果をシェア</div>
+  <div class="share-type-line" id="shareTypeLine">―</div>
+  <p class="share-lead">同じ「仕事しんどい」を感じてる人に、<br>このタイプ診断を教えてあげませんか？</p>
+  <div class="share-btns">
+    <a class="share-btn x" id="shareX" href="#" target="_blank" rel="noopener">
+      <span class="ico">𝕏</span><span>でシェア</span>
+    </a>
+    <a class="share-btn threads" id="shareThreads" href="#" target="_blank" rel="noopener">
+      <span class="ico">@</span><span>Threads</span>
+    </a>
+    <a class="share-btn line" id="shareLine" href="#" target="_blank" rel="noopener">
+      <span class="ico">💬</span><span>LINEで送る</span>
+    </a>
+    <button class="share-btn copy" id="shareCopy" type="button">
+      <span class="ico">🔗</span><span>リンクをコピー</span>
+    </button>
+  </div>
+  <div class="share-copy-toast" id="shareToast">✅ リンクをコピーしました</div>
 </div>
 
 <!-- モザイク：今の職場との相性 -->
@@ -158,7 +246,7 @@
 <script src="results.js"></script>
 <script>
 // ── LINE OA の URL（実際のIDに差し替えること）──
-const LINE_OA_URL = 'https://line.me/R/ti/p/@XXXXXXXX';
+const LINE_OA_URL = 'https://lin.ee/rcORRc3';
 
 // ── MBTIタイプ日本語名 ──
 const MBTI_NAMES = {
@@ -334,7 +422,77 @@ window.onload = function() {
   // LINEボタン
   document.getElementById('lineBtn').href =
     LINE_OA_URL + '?from=shindan&star=' + encodeURIComponent(star) + '&mbti=' + encodeURIComponent(mbti);
+
+  // 結果シェア（自己拡散ループ）
+  setupShare(starFull, mbti, compat, fortune);
 };
+
+// ── 診断トップURL（シェア先＝次の受検者を連れてくる入口）──
+const SHARE_TARGET_URL = 'https://okutariannosousraku-code.github.io/shindan/';
+
+function setupShare(starFull, mbti, compat, fortune) {
+  const mbtiName = (mbti && mbti !== 'unknown') ? (MBTI_NAMES[mbti] || '') : '';
+  const typeLabel = (starFull || '') +
+    (mbti && mbti !== 'unknown' ? ' × ' + mbti + (mbtiName ? '（' + mbtiName + '）' : '') : '');
+
+  // シェアカードの見出し
+  const lineEl = document.getElementById('shareTypeLine');
+  if (typeLabel.trim()) {
+    lineEl.innerHTML = '私のタイプは<br><span class="accent">' + typeLabel + '</span>';
+  } else {
+    lineEl.textContent = '仕事との相性診断';
+  }
+
+  // シェア文（UTM代わりに from=share を付与し、流入元を識別可能に）
+  const url = SHARE_TARGET_URL + '?from=share';
+  const headline = typeLabel.trim()
+    ? '私の仕事タイプは「' + typeLabel + '」でした。'
+    : '仕事との相性を診断してみました。';
+  const shareText = headline +
+    '\nMBTIと生年月日だけで、向いてる職場環境がわかる診断👇\n';
+
+  // X（Twitter）
+  document.getElementById('shareX').href =
+    'https://twitter.com/intent/tweet?text=' + encodeURIComponent(shareText) +
+    '&url=' + encodeURIComponent(url);
+
+  // Threads
+  document.getElementById('shareThreads').href =
+    'https://www.threads.net/intent/post?text=' + encodeURIComponent(shareText + url);
+
+  // LINE
+  document.getElementById('shareLine').href =
+    'https://social-plugins.line.me/lineit/share?url=' + encodeURIComponent(url) +
+    '&text=' + encodeURIComponent(shareText);
+
+  // リンクをコピー
+  const copyBtn = document.getElementById('shareCopy');
+  const toast = document.getElementById('shareToast');
+  copyBtn.addEventListener('click', function() {
+    const copyText = shareText + url;
+    const done = function() {
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2000);
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(copyText).then(done).catch(() => fallbackCopy(copyText, done));
+    } else {
+      fallbackCopy(copyText, done);
+    }
+  });
+}
+
+function fallbackCopy(text, cb) {
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.opacity = '0';
+  document.body.appendChild(ta);
+  ta.select();
+  try { document.execCommand('copy'); } catch (e) {}
+  document.body.removeChild(ta);
+  cb && cb();
+}
 
 // フック文をプレビュー行に、フルテキストをモザイクブロックに設定
 function populateResults(result, star, mbti) {
